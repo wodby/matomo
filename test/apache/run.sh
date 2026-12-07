@@ -154,6 +154,22 @@ fi
 echo "OK"
 
 expect "Archiving reports" "$(matomo_run matomo-archive 2>&1)" "Done archiving"
+
+# Scheduled tasks that fail must not fail archiving. Make every task due and
+# send outbound requests to a closed port, so the tasks that download
+# spammer and search engine lists log errors.
+echo -n "Archiving although scheduled tasks fail... "
+sql "UPDATE matomo_option SET option_value = REGEXP_REPLACE(option_value, 'i:[0-9]{10};', 'i:1;') WHERE option_name = 'TaskScheduler.timetable'"
+archive_status=0
+archive_output=$(docker run --rm --network "${network}" "${env_args[@]}" -e http_proxy=http://127.0.0.1:9 \
+    -e https_proxy=http://127.0.0.1:9 -v "${files}:/mnt/files" "${IMAGE}" matomo-archive 2>&1) || archive_status=$?
+if [[ "${archive_status}" -ne 0 || "${archive_output}" != *"Done archiving"* || "${archive_output}" != *ERROR* ]]; then
+    echo "Error: exit status ${archive_status}"
+    echo "${archive_output}" | grep -E 'ERROR|WARNING|Error|Done archiving' | head -20
+    exit 1
+fi
+echo "OK"
+
 expect "Updating an installed Matomo" "$(matomo_run matomo-update 2>&1)" "up to date"
 
 tables=$(sql 'SHOW TABLES' | wc -l | tr -d ' ')
