@@ -2,6 +2,12 @@
 
 # Archives Matomo's reports and runs its scheduled tasks, such as email
 # reports. Nothing runs until Matomo is installed.
+#
+# The exit status reports archiving only. Without --ignore-warn, Matomo also
+# exits 1 when any scheduled task logs an error or warning, for example when
+# the Marketplace update check can't reach plugins.matomo.org, although every
+# report was archived. Those messages still appear in the output, and an
+# archiving failure still exits non-zero.
 
 set -eo pipefail
 
@@ -12,4 +18,4 @@ if ! matomo-installed; then
     exit 0
 fi
 
-exec php console core:archive --url="${MATOMO_URL:-${WODBY_PRIMARY_URL:-http://localhost}}" --no-interaction
+exec php console core:archive --url="${MATOMO_URL:-${WODBY_PRIMARY_URL:-http://localhost}}" --no-interaction --ignore-warn

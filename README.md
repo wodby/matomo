@@ -62,6 +62,9 @@ The files directory, `/mnt/files`, holds `config/config.ini.php` (the settings M
 | `matomo-update`  | Installs Matomo into an empty database, or runs `core:update` on an installed one                 |
 | `matomo-archive` | Runs `core:archive` with `--url` set to `MATOMO_URL`; run it every hour                            |
 
+`matomo-archive` exits with an error only when archiving fails. Errors and warnings from Matomo's scheduled tasks,
+such as an update check that can't reach plugins.matomo.org, are printed but don't fail the run.
+
 `matomo-update` installs Matomo the way the web installer does, with the `wodby:install` command of the bundled
 WodbyInstall plugin. The superuser comes from `MATOMO_ADMIN_USERNAME` (default `admin`), `MATOMO_ADMIN_PASSWORD` and
 `MATOMO_ADMIN_EMAIL`, and the first website from `MATOMO_SITE_URL`, named `MATOMO_SITE_NAME`. It refuses to install
