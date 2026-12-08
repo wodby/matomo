@@ -4,6 +4,27 @@
   "versions": [
     {
       "version": {
+        "job": "matomo-6"
+      },
+      "variants": [
+        {
+          "short": [
+            "{minor}",
+            "{major}"
+          ],
+          "full": "{version}"
+        },
+        {
+          "short": [
+            "{minor}-apache",
+            "{major}-apache"
+          ],
+          "full": "{version}-apache"
+        }
+      ]
+    },
+    {
+      "version": {
         "job": "matomo-5"
       },
       "variants": [

@@ -23,9 +23,16 @@ Overview:
 
 Supported tags and respective `Dockerfile` links:
 
-* `5.14`, `5`, `latest` [_(Dockerfile)_](https://github.com/wodby/matomo/tree/master/Dockerfile)
+* `6.0`, `6`, `latest` [_(Dockerfile)_](https://github.com/wodby/matomo/tree/master/Dockerfile)
+* `6.0-apache`, `6-apache` [_(Dockerfile)_](https://github.com/wodby/matomo/tree/master/Dockerfile), see
+  [Apache variant](#apache-variant)
+* `5.14`, `5` [_(Dockerfile)_](https://github.com/wodby/matomo/tree/master/Dockerfile)
 * `5.14-apache`, `5-apache` [_(Dockerfile)_](https://github.com/wodby/matomo/tree/master/Dockerfile), see
   [Apache variant](#apache-variant)
+
+Matomo 6 images run on PHP 8.4, Matomo 5 images on PHP 8.2 (the Apache variant on PHP 8.4). Updating the files of
+an existing installation to a new major version, such as Matomo 5 to 6, deletes files of the old release that the new
+one no longer has. Marketplace plugins and settings are kept.
 
 ## Apache variant
 
