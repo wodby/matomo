@@ -15,6 +15,36 @@ env:
   APACHE_BASE_IMAGE_REVISION: r21
 
 jobs:
+  matomo-6:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: ./.github/actions
+      env:
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+      with:
+        version: '6.0.0'
+        php_ver: 8.4
+        tags: 6.0,6,latest
+
+  # Wodby 2: Matomo served by Apache from the image, for amd64 and arm64.
+  matomo-6-apache:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: docker/setup-qemu-action@v3
+    - uses: docker/setup-buildx-action@v3
+    - uses: ./.github/actions
+      env:
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+      with:
+        version: '6.0.0'
+        php_ver: 8.4
+        variant: apache
+        tags: 6.0-apache,6-apache
+
   matomo-5:
     runs-on: ubuntu-latest
     steps:
@@ -26,7 +56,7 @@ jobs:
       with:
         version: '5.14.3'
         php_ver: 8.2
-        tags: 5.14,5,latest
+        tags: 5.14,5
 
   # Wodby 2: Matomo served by Apache from the image, for amd64 and arm64.
   matomo-5-apache:
@@ -47,7 +77,7 @@ jobs:
 
   image-revision-aliases:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/r')
-    needs: [ matomo-5, matomo-5-apache ]
+    needs: [ matomo-6, matomo-6-apache, matomo-5, matomo-5-apache ]
     runs-on: ubuntu-latest
     permissions:
       contents: write

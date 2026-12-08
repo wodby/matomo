@@ -21,6 +21,23 @@ matomo_installed() {
     ' "${config}"
 }
 
+# Deletes the files of the previous release that the new one no longer has, in
+# the directories Matomo's own updater cleans: the core code, the libraries and
+# every plugin that comes with Matomo. A leftover file there can break the new
+# release, for example a console command whose classes are gone. Plugins
+# installed from the Marketplace and the settings are not touched.
+remove_gone_files() {
+    local dir
+
+    for dir in core libs vendor node_modules "${src_dir}"/plugins/*/; do
+        dir="${dir#"${src_dir}/"}"
+        dir="${dir%/}"
+        if [[ -d "${src_dir}/${dir}" ]]; then
+            rsync -a --delete "${src_dir}/${dir}/" "${APP_ROOT}/${dir}/"
+        fi
+    done
+}
+
 if [[ ! -f "${APP_ROOT}/piwik.php" ]]; then
     echo >&2 "${APP_NAME} not found in ${APP_ROOT} - copying now..."
     rsync -a "${src_dir}/" "${APP_ROOT}/"
@@ -35,11 +52,11 @@ else
     if [[ "${res}" == 0 ]]; then
         echo "Current version of ${APP_NAME} is outdated (${current_ver}), updating to ${latest_ver}..."
         rsync -a "${src_dir}/" "${APP_ROOT}/"
-        # Matomo 5 dropped files that an update from Matomo 4 leaves behind.
-        # Compare major versions: a pattern such as "4." also matches 5.14.2.
-        if [[ "${latest_ver%%.*}" == 5 && "${current_ver%%.*}" == 4 ]]; then
-            rm -f "${APP_ROOT}/plugins/CoreConsole/Commands/GenerateAngularComponent.php" \
-                "${APP_ROOT}/plugins/CoreConsole/Commands/GenerateAngularDirective.php"
+        remove_gone_files
+        # A new major version also drops files elsewhere, such as scripts in
+        # misc. Compare major versions: a pattern such as "4." also matches
+        # 5.14.2.
+        if [[ "${latest_ver%%.*}" != "${current_ver%%.*}" ]]; then
             su-exec wodby php console diagnostics:unexpected-files --delete -n
         fi
         echo "Complete! ${APP_NAME} files have been updated to ${latest_ver}"
