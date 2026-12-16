@@ -54,7 +54,7 @@ jobs:
         DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
         DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
       with:
-        version: '5.14.3'
+        version: '5.14.4'
         php_ver: 8.2
         tags: 5.14,5
 
@@ -70,7 +70,7 @@ jobs:
         DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
         DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
       with:
-        version: '5.14.3'
+        version: '5.14.4'
         php_ver: 8.2
         variant: apache
         tags: 5.14-apache,5-apache
